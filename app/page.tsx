@@ -43,11 +43,23 @@ const defaultProducts: Product[] = [
 ];
 
 export default function Home() {
-  const [products, setProducts] = useState<Product[]>(defaultProducts);
-  const [filteredProducts, setFilteredProducts] = useState<Product[]>(defaultProducts);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [filteredProducts, setFilteredProducts] = useState<Product[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [isAddProductOpen, setIsAddProductOpen] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [cartItems, setCartItems] = useState<Array<{ productId: string; quantity: number }>>([]);
+
+  // Load products from localStorage on mount
+  useEffect(() => {
+    const storedProducts = localStorage.getItem('products');
+    if (storedProducts) {
+      setProducts(JSON.parse(storedProducts));
+    } else {
+      setProducts(defaultProducts);
+      localStorage.setItem('products', JSON.stringify(defaultProducts));
+    }
+  }, []);
 
   useEffect(() => {
     // Filter products by category
@@ -61,11 +73,35 @@ export default function Home() {
   const handleProductAdded = (product: Product) => {
     const updatedProducts = [...products, product];
     setProducts(updatedProducts);
+    localStorage.setItem('products', JSON.stringify(updatedProducts));
     setIsAddProductOpen(false);
   };
 
   const handleAddToCart = (productId: string) => {
-    alert(`Product ${productId} added to cart!`);
+    const product = products.find(p => p.id === productId);
+    if (!product) return;
+
+    setCartItems(prev => {
+      const existingItem = prev.find(item => item.productId === productId);
+      const currentCartQuantity = existingItem ? existingItem.quantity : 0;
+      
+      // Check if adding one more would exceed stock
+      if (currentCartQuantity >= product.quantity) {
+        alert(`Cannot add more items. Only ${product.quantity} in stock.`);
+        return prev;
+      }
+
+      if (existingItem) {
+        return prev.map(item =>
+          item.productId === productId
+            ? { ...item, quantity: item.quantity + 1 }
+            : item
+        );
+      } else {
+        return [...prev, { productId, quantity: 1 }];
+      }
+    });
+    alert(`Product added to cart!`);
   };
 
   const categories = ['All', ...Array.from(new Set(products.map(p => p.category)))];
@@ -193,6 +229,8 @@ export default function Home() {
         isOpen={isCartOpen}
         onClose={() => setIsCartOpen(false)}
         products={products}
+        cartItems={cartItems}
+        setCartItems={setCartItems}
       />
     </div>
   );

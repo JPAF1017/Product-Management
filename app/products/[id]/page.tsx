@@ -49,7 +49,10 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
   const [isInCart, setIsInCart] = useState(false);
 
   useEffect(() => {
-    const foundProduct = defaultProducts.find(p => p.id === id);
+    // Load products from localStorage
+    const storedProducts = localStorage.getItem('products');
+    const products = storedProducts ? JSON.parse(storedProducts) : defaultProducts;
+    const foundProduct = products.find((p: Product) => p.id === id);
     setProduct(foundProduct || null);
   }, [id]);
 

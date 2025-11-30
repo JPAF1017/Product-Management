@@ -1,29 +1,33 @@
 'use client';
 
-import { useState } from 'react';
 import { Product } from '../types/product';
 
 interface CartProps {
   isOpen: boolean;
   onClose: () => void;
   products: Product[];
+  cartItems: Array<{ productId: string; quantity: number }>;
+  setCartItems: React.Dispatch<React.SetStateAction<Array<{ productId: string; quantity: number }>>>;
 }
 
-interface CartItem {
-  productId: string;
-  quantity: number;
-}
-
-export default function Cart({ isOpen, onClose, products }: CartProps) {
-  const [cartItems, setCartItems] = useState<CartItem[]>([]);
-
+export default function Cart({ isOpen, onClose, products, cartItems, setCartItems }: CartProps) {
   const getProductById = (id: string): Product | undefined => {
     return products.find(p => p.id === id);
   };
 
   const increaseQuantity = (productId: string) => {
+    const product = getProductById(productId);
+    if (!product) return;
+
     setCartItems(prev => {
       const existing = prev.find(item => item.productId === productId);
+      
+      // Check if increasing would exceed stock
+      if (existing && existing.quantity >= product.quantity) {
+        alert(`Cannot add more. Only ${product.quantity} in stock.`);
+        return prev;
+      }
+
       if (existing) {
         return prev.map(item =>
           item.productId === productId
