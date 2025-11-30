@@ -60,6 +60,18 @@ export default function Home() {
 
   const categories = ['All', ...Array.from(new Set(products.map(p => p.category)))];
 
+  const calculateTotalValue = (): number => {
+    return products.reduce((total, product) => {
+      return total + (product.price * product.quantity);
+    }, 0);
+  };
+
+  const calculateDisplayTotal = (): number => {
+    return filteredProducts.reduce((total, product) => {
+      return total + (product.price * product.quantity);
+    }, 0);
+  };
+
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
@@ -93,6 +105,26 @@ export default function Home() {
           </div>
         </div>
 
+        {/* Summary Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+          <div className="bg-white rounded-lg shadow-md p-6">
+            <h3 className="text-sm font-medium text-gray-600">Total Products</h3>
+            <p className="text-3xl font-bold text-gray-900 mt-2">{products.length}</p>
+          </div>
+          <div className="bg-white rounded-lg shadow-md p-6">
+            <h3 className="text-sm font-medium text-gray-600">Displayed Products</h3>
+            <p className="text-3xl font-bold text-blue-600 mt-2">{filteredProducts.length}</p>
+          </div>
+          <div className="bg-white rounded-lg shadow-md p-6">
+            <h3 className="text-sm font-medium text-gray-600">
+              {selectedCategory === 'All' ? 'Total Inventory Value' : `${selectedCategory} Value`}
+            </h3>
+            <p className="text-3xl font-bold text-green-600 mt-2">
+              ${calculateDisplayTotal().toFixed(2)}
+            </p>
+          </div>
+        </div>
+
         {/* Products Grid */}
         {filteredProducts.length === 0 ? (
           <div className="bg-white rounded-lg shadow-md p-12 text-center">
@@ -107,6 +139,19 @@ export default function Home() {
                 onAddToCart={handleAddToCart}
               />
             ))}
+          </div>
+        )}
+
+        {/* Overall Total */}
+        {selectedCategory !== 'All' && (
+          <div className="mt-8 bg-linear-to-r from-green-500 to-green-600 text-white rounded-lg shadow-lg p-6">
+            <div className="flex justify-between items-center">
+              <div>
+                <h3 className="text-lg font-medium">Overall Total Inventory Value</h3>
+                <p className="text-sm opacity-90">All products across all categories</p>
+              </div>
+              <p className="text-4xl font-bold">${calculateTotalValue().toFixed(2)}</p>
+            </div>
           </div>
         )}
       </main>
