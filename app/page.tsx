@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import ProductCard from './components/ProductCard';
 import AddProductForm from './components/AddProductForm';
+import Cart from './components/Cart';
 import { Product } from './types/product';
 
 const defaultProducts: Product[] = [
@@ -46,6 +47,7 @@ export default function Home() {
   const [filteredProducts, setFilteredProducts] = useState<Product[]>(defaultProducts);
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [isAddProductOpen, setIsAddProductOpen] = useState(false);
+  const [isCartOpen, setIsCartOpen] = useState(false);
 
   useEffect(() => {
     // Filter products by category
@@ -95,6 +97,12 @@ export default function Home() {
               className="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors font-semibold shadow-sm"
             >
               + Add Product
+            </button>
+            <button
+              onClick={() => setIsCartOpen(true)}
+              className="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-colors font-semibold shadow-sm"
+            >
+              🛒 Cart
             </button>
           </div>
         </div>
@@ -179,6 +187,13 @@ export default function Home() {
           onClose={() => setIsAddProductOpen(false)}
         />
       )}
+
+      {/* Cart Modal */}
+      <Cart
+        isOpen={isCartOpen}
+        onClose={() => setIsCartOpen(false)}
+        products={products}
+      />
     </div>
   );
 }
