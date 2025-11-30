@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import ProductCard from './components/ProductCard';
 import { Product } from './types/product';
 
@@ -42,10 +42,23 @@ const defaultProducts: Product[] = [
 
 export default function Home() {
   const [products] = useState<Product[]>(defaultProducts);
+  const [filteredProducts, setFilteredProducts] = useState<Product[]>(defaultProducts);
+  const [selectedCategory, setSelectedCategory] = useState<string>('All');
+
+  useEffect(() => {
+    // Filter products by category
+    if (selectedCategory === 'All') {
+      setFilteredProducts(products);
+    } else {
+      setFilteredProducts(products.filter(p => p.category === selectedCategory));
+    }
+  }, [selectedCategory, products]);
 
   const handleAddToCart = (productId: string) => {
     alert(`Product ${productId} added to cart!`);
   };
+
+  const categories = ['All', ...Array.from(new Set(products.map(p => p.category)))];
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -60,16 +73,42 @@ export default function Home() {
       </header>
 
       <main className="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
-        {/* Products Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {products.map(product => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              onAddToCart={handleAddToCart}
-            />
-          ))}
+        {/* Category Filter */}
+        <div className="mb-6">
+          <h2 className="text-lg font-semibold text-gray-800 mb-3">Filter by Category</h2>
+          <div className="flex flex-wrap gap-2">
+            {categories.map(category => (
+              <button
+                key={category}
+                onClick={() => setSelectedCategory(category)}
+                className={`px-4 py-2 rounded-lg font-medium transition-colors ${
+                  selectedCategory === category
+                    ? 'bg-blue-600 text-white'
+                    : 'bg-white text-gray-700 hover:bg-gray-100'
+                } shadow-sm`}
+              >
+                {category}
+              </button>
+            ))}
+          </div>
         </div>
+
+        {/* Products Grid */}
+        {filteredProducts.length === 0 ? (
+          <div className="bg-white rounded-lg shadow-md p-12 text-center">
+            <p className="text-gray-500 text-lg">No products found in this category</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredProducts.map(product => (
+              <ProductCard
+                key={product.id}
+                product={product}
+                onAddToCart={handleAddToCart}
+              />
+            ))}
+          </div>
+        )}
       </main>
     </div>
   );
