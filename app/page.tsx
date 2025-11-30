@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import ProductCard from './components/ProductCard';
+import AddProductForm from './components/AddProductForm';
 import { Product } from './types/product';
 
 const defaultProducts: Product[] = [
@@ -41,9 +42,10 @@ const defaultProducts: Product[] = [
 ];
 
 export default function Home() {
-  const [products] = useState<Product[]>(defaultProducts);
+  const [products, setProducts] = useState<Product[]>(defaultProducts);
   const [filteredProducts, setFilteredProducts] = useState<Product[]>(defaultProducts);
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
+  const [isAddProductOpen, setIsAddProductOpen] = useState(false);
 
   useEffect(() => {
     // Filter products by category
@@ -53,6 +55,12 @@ export default function Home() {
       setFilteredProducts(products.filter(p => p.category === selectedCategory));
     }
   }, [selectedCategory, products]);
+
+  const handleProductAdded = (product: Product) => {
+    const updatedProducts = [...products, product];
+    setProducts(updatedProducts);
+    setIsAddProductOpen(false);
+  };
 
   const handleAddToCart = (productId: string) => {
     alert(`Product ${productId} added to cart!`);
@@ -77,9 +85,17 @@ export default function Home() {
       {/* Header */}
       <header className="bg-white shadow-sm sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8">
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900">Product Management</h1>
-            <p className="text-sm text-gray-600 mt-1">Manage your inventory efficiently</p>
+          <div className="flex justify-between items-center">
+            <div>
+              <h1 className="text-3xl font-bold text-gray-900">Product Management</h1>
+              <p className="text-sm text-gray-600 mt-1">Manage your inventory efficiently</p>
+            </div>
+            <button
+              onClick={() => setIsAddProductOpen(true)}
+              className="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors font-semibold shadow-sm"
+            >
+              + Add Product
+            </button>
           </div>
         </div>
       </header>
@@ -155,6 +171,14 @@ export default function Home() {
           </div>
         )}
       </main>
+
+      {/* Add Product Modal */}
+      {isAddProductOpen && (
+        <AddProductForm
+          onProductAdded={handleProductAdded}
+          onClose={() => setIsAddProductOpen(false)}
+        />
+      )}
     </div>
   );
 }
