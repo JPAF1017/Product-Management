@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import ProductCard from './components/ProductCard';
 import { Product } from './types/product';
 
 const defaultProducts: Product[] = [
@@ -42,6 +43,10 @@ const defaultProducts: Product[] = [
 export default function Home() {
   const [products] = useState<Product[]>(defaultProducts);
 
+  const handleAddToCart = (productId: string) => {
+    alert(`Product ${productId} added to cart!`);
+  };
+
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
@@ -55,17 +60,14 @@ export default function Home() {
       </header>
 
       <main className="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
-        {/* Products Grid - Placeholder */}
+        {/* Products Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {products.map(product => (
-            <div key={product.id} className="bg-white rounded-lg shadow-md p-4">
-              <h3 className="text-lg font-semibold text-gray-800">{product.name}</h3>
-              <p className="text-gray-600 text-sm mt-2">{product.category}</p>
-              <div className="mt-4">
-                <p className="text-sm"><span className="text-gray-600">Price:</span> ${product.price.toFixed(2)}</p>
-                <p className="text-sm"><span className="text-gray-600">Quantity:</span> {product.quantity}</p>
-              </div>
-            </div>
+            <ProductCard
+              key={product.id}
+              product={product}
+              onAddToCart={handleAddToCart}
+            />
           ))}
         </div>
       </main>
